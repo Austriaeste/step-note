@@ -1,0 +1,8 @@
+/* Single classic worker: no module imports, CDN, blob URL or eval. */
+let codecReady=false;
+ready().then(()=>{codecReady=true;postMessage({kind:'ready'});}).catch(e=>postMessage({kind:'startup-error',error:e.message||String(e)}));
+self.onmessage=async event=>{
+  const{id,buffer,quality}=event.data;
+  try{if(!codecReady)await ready();const result=await decode(buffer,{quality,progress:stage=>postMessage({id,stage})});postMessage({id,...result});}
+  catch(e){postMessage({id,error:e.message||String(e)});}
+};

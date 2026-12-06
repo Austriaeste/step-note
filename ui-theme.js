@@ -1,0 +1,5 @@
+'use strict';
+(()=>{
+  const paths={image:'M3 5h18v14H3z M7 9h.01 M3 16l5-5 5 5 3-3 5 5',pdf:'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5',spark:'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',preview:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',save:'M4 3h14l3 3v15H3V3z M7 3v6h10V3 M7 21v-7h10v7',page:'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5',check:'M4 12l5 5L20 6',convert:'M4 7h14l-4-4 M20 17H6l4 4 M18 7l-4 4 M6 17l4-4'};
+  for(const[id,icon]of [['importPageImage','image'],['importPdf','pdf'],['preview','preview'],['saveProject','save'],['finishProject','check'],['addPage','page'],['showHeic','convert']]){const b=document.getElementById(id);if(!b)continue;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('button-icon');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',paths[icon]);svg.append(p);b.prepend(svg);}
+})();

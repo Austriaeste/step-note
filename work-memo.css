@@ -1,0 +1,23 @@
+/* A quiet dock for notes; the paper remains the primary workspace. */
+.builder-ui #pageWorkspace{height:auto;flex:1;min-height:0}
+.work-memo{--memo-height:260px;position:relative;flex:none;height:43px;min-width:0;background:#fff;border-top:1px solid #dce5ee;box-shadow:0 -5px 20px #203e6010;z-index:12;display:flex;flex-direction:column;color:#3d526e}
+.work-memo.memo-open{height:var(--memo-height);border-top-color:#9fcabf;box-shadow:0 -8px 26px #214c4e12}
+.memo-header{display:flex;align-items:center;gap:12px;min-height:42px;height:42px;flex:none;padding:0 14px;background:linear-gradient(110deg,#f2f8f7,#fbfcff 75%);border-bottom:1px solid transparent}
+.memo-open .memo-header{border-bottom-color:#e2ecea}
+.memo-toggle{display:inline-flex;align-items:center;gap:9px;background:transparent;border:0;box-shadow:none;padding:6px 3px;color:#315f58;font-size:12px}
+.memo-toggle:hover:not(:disabled){background:transparent;border:0;box-shadow:none;color:#214b44}
+.memo-toggle>svg{width:17px;height:17px}.memo-toggle strong{font-weight:650;letter-spacing:.03em}.memo-chevron{margin-left:2px;color:#6b8a84;font-size:15px;transform:rotate(0)}.memo-open .memo-chevron{transform:rotate(180deg)}
+.memo-badge{padding:2px 6px;border-radius:5px;background:#e1efeb;color:#558077;font-size:9px;line-height:1.3;font-weight:500}
+.memo-context{color:#8898a9;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.memo-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}.memo-actions button{padding:6px 10px;font-size:10px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.memo-actions .memo-wrap{background:#f4f7fa;border-color:#e3e9ef;color:#7c8da2}.memo-actions .memo-wrap[aria-pressed=true]{background:#eef3f9;border-color:#dce5f1;color:#5a7193}
+.memo-actions .memo-place{background:linear-gradient(145deg,#e2f4eb,#d5ede6);border-color:#b3d8cb;color:#2d7160;box-shadow:0 2px 4px #2d715b0b}.memo-actions .memo-place:hover:not(:disabled){background:#d1eade;border-color:#92c4b0;color:#235f4f}.memo-place>svg{width:13px;height:13px}
+.memo-body{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden}
+#workMemoText{display:block;flex:1;width:100%;min-height:0;resize:none;border:0;border-radius:0;outline:0;box-shadow:none;padding:14px 19px;color:#354a61;background:linear-gradient(90deg,#f5f8fc 0 5px,#fcfdff 5px);font:13px/1.8 'StepNote Mono','StepNote JP','Yu Gothic UI',monospace;tab-size:4;white-space:pre-wrap;overflow:auto;caret-color:#308a70;overflow-wrap:anywhere}
+#workMemoText::placeholder{color:#a0adbf;font-size:11px;line-height:1.9}#workMemoText:focus{background:linear-gradient(90deg,#d9ece4 0 5px,#fff 5px);outline:none}#workMemoText[readonly]{color:#7e8fa3;background:#f6f8fb}.memo-nowrap #workMemoText{white-space:pre;overflow-wrap:normal}
+#workMemoText::selection{background:#cce8df;color:#284d43}
+.memo-footer{height:28px;min-height:28px;display:flex;align-items:center;gap:13px;padding:0 15px;background:#f6f9fc;border-top:1px solid #e8edf4;color:#8a9aaf;font-size:9px;font-variant-numeric:tabular-nums;flex:none}
+.memo-save{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.memo-save>i{width:5px;height:5px;background:#54a388;border-radius:50%;flex:none}.memo-save[data-state=pending]>i{background:#cbab5e}.memo-save[data-state=error]{color:#ba5066}.memo-save[data-state=error]>i{background:#ba5066}.memo-help{font-size:9px;color:#a0acbc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.memo-position{margin-left:auto;white-space:nowrap}.memo-limit{white-space:nowrap}
+.memo-resize{position:absolute;left:0;right:0;top:-5px;height:9px;z-index:3;cursor:row-resize;touch-action:none;display:flex;justify-content:center;align-items:center;outline:none}.memo-resize>span{display:block;width:38px;height:3px;background:#bccfc9;border-radius:4px;transition:width .12s,background .12s}.memo-resize:hover>span,.memo-resize:focus-visible>span,.memo-resizing .memo-resize>span{width:58px;background:#5e9f8b}.memo-resizing{user-select:none}.memo-resizing #workMemoText{pointer-events:none}
+@media(max-width:1200px){.memo-help{display:none}.memo-context{font-size:9px}.memo-header{gap:9px;padding:0 12px}.memo-actions{gap:5px}.memo-actions button{font-size:9px;padding:6px 8px}}
+@media(max-width:760px){.memo-open .memo-context{display:none}.memo-header{gap:7px;padding:0 9px}.memo-badge{display:none}.memo-footer{padding:0 10px;gap:9px;font-size:8px}.memo-position{display:none}.memo-limit{margin-left:auto}#workMemoText{font-size:12px;padding:12px 14px}.memo-toggle{font-size:11px}.memo-actions .memo-wrap{padding:6px}}

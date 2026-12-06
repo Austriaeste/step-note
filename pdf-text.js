@@ -1,0 +1,19 @@
+'use strict';
+window.StepNoteText=(()=>{
+  let fontBytesPromise;const charSets=new WeakMap();
+  function capture(canvas){if(canvas.stepNoteCaptured)return canvas;canvas.stepNoteCaptured=true;canvas.stepNoteText=[];const ctx=canvas.getContext('2d'),fill=ctx.fillText.bind(ctx),draw=ctx.drawImage.bind(ctx);
+    ctx.fillText=function(value,x,y,maxWidth){if(maxWidth===undefined)fill(value,x,y);else fill(value,x,y,maxWidth);const text=String(value),size=Number(ctx.font.match(/([\d.]+)px/)?.[1])||16,m=ctx.measureText(text),width=Math.min(m.width,maxWidth||Infinity),a=ctx.textAlign==='center'?width/2:['right','end'].includes(ctx.textAlign)?width:0,top=ctx.textBaseline==='top'||ctx.textBaseline==='hanging'?y:ctx.textBaseline==='middle'?y-size/2:y-size*.85;canvas.stepNoteText.push({text,x:x-a,y:top,width,height:size*1.25,size});};
+    ctx.drawImage=function(source,...args){draw(source,...args);if(!source?.stepNoteText?.length)return;let sx=0,sy=0,sw=source.width,sh=source.height,dx,dy,dw,dh;if(args.length===2){[dx,dy]=args;dw=sw;dh=sh;}else if(args.length===4){[dx,dy,dw,dh]=args;}else if(args.length===8){[sx,sy,sw,sh,dx,dy,dw,dh]=args;}else return;if(!sw||!sh)return;for(const t of source.stepNoteText){if(t.x<sx-.5||t.y<sy-.5||t.x+t.width>sx+sw+.5||t.y+t.height>sy+sh+.5)continue;canvas.stepNoteText.push({...t,x:dx+(t.x-sx)*dw/sw,y:dy+(t.y-sy)*dh/sh,width:t.width*dw/sw,height:t.height*dh/sh,size:t.size*dh/sh});}};return canvas;
+  }
+  function cleanItems(items){return(Array.isArray(items)?items:[]).slice(0,12000).filter(t=>t&&typeof t.text==='string'&&['x','y','width','height','size'].every(k=>Number.isFinite(t[k]))).map(t=>({text:t.text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').slice(0,1600),x:t.x,y:t.y,width:Math.max(.1,t.width),height:Math.max(.1,t.height),size:Math.max(.1,t.size)}));}
+  async function source(step,canvas){let items=[];
+    if(Array.isArray(step.searchItems))items=cleanItems(step.searchItems);
+    else if(step.diagram&&window.StepNoteDrawio){const r=await StepNoteDrawio.render(step.diagram);if(Math.abs(r.width/r.height-step.width/step.height)<.01){const sx=step.width/r.width,sy=step.height/r.height;items=r.textRuns.map(t=>({text:t.text,x:(t.x-r.origin.x)*sx,y:(t.y-r.origin.y-t.size*.88)*sy,width:t.width*sx,height:t.size*1.25*sy,size:t.size*sy}));}}
+    if(!step.diagram)for(const t of step.ocrItems||[])if(t.text)items.push({text:t.text,x:t.x,y:t.y,width:t.w,height:t.h,size:Math.max(5,t.h*.9)});
+    const masks=(step.annotations||[]).filter(a=>a.type==='mask');canvas.stepNoteText=items.filter(t=>t.text&&t.x>=-.5&&t.y>=-.5&&!masks.some(m=>t.x<m.x+m.w&&t.x+t.width>m.x&&t.y<m.y+m.h&&t.y+t.height>m.y));return canvas;
+  }
+  function cropped(items,box){return cleanItems(items).filter(t=>t.x>=box.x&&t.y>=box.y&&t.x+t.width<=box.x+box.w&&t.y+t.height<=box.y+box.h).map(t=>({...t,x:t.x-box.x,y:t.y-box.y}));}
+  async function embed(pdf){pdf.registerFontkit(fontkit);if(!fontBytesPromise)fontBytesPromise=fetch(new URL('vendor/fonts/StepNoteJP-Regular.ttf',location.href)).then(r=>{if(!r.ok)throw Error('日本語フォントを読み込めませんでした。');return r.arrayBuffer();}).catch(e=>{fontBytesPromise=null;throw e;});return pdf.embedFont(await fontBytesPromise,{subset:true});}
+  async function layer(page,canvas,font,{width=page.getWidth(),height=page.getHeight()}={}){const factor=width/canvas.width;if(!charSets.has(font))charSets.set(font,new Set(font.getCharacterSet()));const supported=charSets.get(font);for(const run of canvas.stepNoteText||[]){let text=run.text.replace(/[\r\n]/g,' ');if(!text.trim())continue;text=Array.from(text).filter(c=>supported.has(c.codePointAt(0))).join('');if(!text)continue;page.drawText(text,{x:run.x*factor,y:height-(run.y+run.size*.91)*factor,size:Math.max(.1,run.size*factor),font,opacity:0});}}
+  return{capture,source,cropped,cleanItems,embed,layer};
+})();
